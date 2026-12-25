@@ -1,0 +1,18 @@
+# ADR 0009, 0027: an update bot proposes new base images, a new Node among them. A maintainer merges them and releases,
+# since every product gets the result.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

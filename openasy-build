@@ -1,0 +1,15 @@
+#!/bin/sh
+# Builds the product in /app and leaves in /out only what its image needs: /out/app and an empty /out/data.
+#   openasy-build [file or folder to ship besides server and dist]...
+# DATA_OWNER is the user the product runs as: 65532 in base, 1000 in base-agent.
+set -eu
+npm ci --no-audit --no-fund
+npm run build
+# The web pages are bundled by now, so what only they use (React, @openasy/ui, the icons) goes with the build tools.
+npm prune --omit=dev --omit=optional --omit=peer --no-audit --no-fund
+mkdir -p node_modules /out/app /out/data
+find node_modules -type f \( -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' -o -name '*.map' \) -delete
+cp -R --parents package.json node_modules server dist "$@" /out/app/
+[ ! -f openapi.json ] || cp openapi.json /out/app/
+find /out/app/server -name '*.test.ts' -delete
+chown "${DATA_OWNER:-65532}:${DATA_OWNER:-65532}" /out/data
