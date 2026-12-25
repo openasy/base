@@ -22,3 +22,21 @@ jobs:
 
       - name: Build the images and run a small product on them
         run: test/run.sh
+
+      # ADR 0027: no image goes out with a known serious vulnerability that has a fix.
+      - name: Look for known vulnerabilities in base
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: openasy-test/base:latest
+          only-fixed: true
+          severity-cutoff: high
+          output-format: table
+
+      # ADR 0027: no image goes out with a known serious vulnerability that has a fix.
+      - name: Look for known vulnerabilities in base-agent
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: openasy-test/base-agent:latest
+          only-fixed: true
+          severity-cutoff: high
+          output-format: table

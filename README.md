@@ -42,6 +42,12 @@ Base images are pinned by digest and Dependabot proposes new ones. A tag `vX.Y.Z
 amd64 and arm64, signed with cosign, each with an SBOM. Products then move to that version through their own
 Dependabot updates.
 
+## Scans
+
+CI scans these images, and each product's CI scans its own (ADR 0027). Every Monday `.github/workflows/scan.yml` scans
+the latest released image of every repository and fails when one has a high or critical vulnerability with a fix: that
+product needs a release. `scripts/scan-released.sh crm vpn` does the same for some of them on your computer.
+
 ## Licence
 
 [Apache-2.0](./LICENSE)

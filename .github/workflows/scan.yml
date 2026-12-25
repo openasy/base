@@ -1,0 +1,27 @@
+name: Scan released images
+
+# Every week, the latest released image of every OpenAsy product, agent and server is scanned (ADR 0027): a
+# vulnerability can become known after a release. The run fails, and the summary names the images, when one of them
+# has a serious vulnerability with a fix, so it needs a new release.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - id: grype
+        uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+
+      - run: scripts/scan-released.sh >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GRYPE: ${{ steps.grype.outputs.cmd }}
+          GH_TOKEN: ${{ github.token }}
